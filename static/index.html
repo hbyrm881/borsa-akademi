@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex" />
+  <meta name="apple-mobile-web-app-title" content="BorsaAkademi" />
+  <title>BorsaAkademi — Güncel Piyasalar ve Eğitici Borsa Okuma Rehberi</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Üst Başlık & Navigasyon -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand" id="brandHome" role="button" tabindex="0">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <rect x="4" y="10" width="3" height="8" rx="1" fill="#10b981"/>
+            <line x1="5.5" y1="6" x2="5.5" y2="20" stroke="#10b981" stroke-width="1.5" stroke-linecap="round"/>
+            <rect x="10.5" y="7" width="3" height="7" rx="1" fill="#ef4444"/>
+            <line x1="12" y1="4" x2="12" y2="17" stroke="#ef4444" stroke-width="1.5" stroke-linecap="round"/>
+            <rect x="17" y="4" width="3" height="10" rx="1" fill="#10b981"/>
+            <line x1="18.5" y1="2" x2="18.5" y2="18" stroke="#10b981" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-title">Borsa<span class="accent">Akademi</span></span>
+          <span class="brand-sub">Piyasa &amp; Okuma Laboratuvarı</span>
+        </div>
+      </div>
+
+      <nav class="nav-tabs" aria-label="Ana sekmeler">
+        <button class="nav-tab active" data-tab="markets">Piyasalar &amp; Analiz</button>
+        <button class="nav-tab" data-tab="balance">Bilanço</button>
+        <button class="nav-tab" data-tab="real">Gerçek Kazanç</button>
+        <button class="nav-tab" data-tab="candles">Mum Okulu</button>
+        <button class="nav-tab" data-tab="academy">Rehber</button>
+        <button class="nav-tab" data-tab="quiz">Quiz</button>
+        <button class="nav-tab" data-tab="glossary">Sözlük</button>
+      </nav>
+
+      <div class="topbar-actions">
+        <form id="searchForm" class="search-box" autocomplete="off">
+          <input
+            type="text"
+            id="symbolInput"
+            placeholder="Sembol ara (THYAO.IS, AAPL...)"
+            aria-label="Hisse veya endeks sembolü ara"
+          />
+          <button type="submit" title="Grafiği aç">Ara</button>
+        </form>
+        <div class="status-pill" id="sourceBadge" title="Veri kaynağı durumu">
+          <span class="dot"></span>
+          <span id="sourceBadgeText">Yükleniyor...</span>
+        </div>
+        <button class="icon-btn" id="refreshBtn" title="Verileri yenile" aria-label="Verileri yenile">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+            <polyline points="21 3 21 9 15 9"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="missingBanner" class="banner banner-amber hidden" role="status"></div>
+    <!-- Çevrimdışı / Demo Bilgilendirme Bandı (gerekirse gösterilir) -->
+    <div id="demoBanner" class="banner banner-amber hidden">
+      <div>
+        <strong>Simülasyon (Çevrimdışı Eğitim) Modu:</strong>
+        Canlı piyasa servisine şu an ulaşılamıyor. <strong>Ekrandaki fiyatlar ve puanlar gerçek değildir</strong>, yalnızca alıştırma için üretilmiştir. İnternet bağlantınız varken <em>Yenile</em> düğmesiyle canlı verileri çekebilirsiniz.
+      </div>
+    </div>
+
+    <!-- ============ SEKME 1: PİYASALAR & ANALİZ ============ -->
+    <section id="tab-markets" class="tab-panel active">
+      <!-- Kategori Filtreleri + Güncelleme Saati -->
+      <div class="section-head">
+        <div>
+          <h1>Güncel Piyasalar &amp; Küresel Nabız</h1>
+          <p class="muted">Herhangi bir karta tıklayarak altındaki interaktif mum grafiğini ve adım adım Türkçe yorumunu açabilirsiniz.</p>
+        </div>
+        <div class="meta-right">
+          <span class="updated-at" id="updatedAt">Güncelleniyor...</span>
+        </div>
+      </div>
+
+      <div class="filter-bar" id="categoryFilters"></div>
+      <div class="overview-grid" id="overviewGrid">
+        <!-- JS ile doldurulur -->
+      </div>
+
+      <!-- Günün Makro Yorumu -->
+      <div class="card macro-card" id="macroCard">
+        <div class="macro-head">
+          <div>
+            <span class="eyebrow">BÜYÜK RESİM • MAKRO OKUMA</span>
+            <h2 id="macroMood">Piyasa atmosferi yorumlanıyor...</h2>
+          </div>
+          <span class="badge" id="macroBadge">Analiz</span>
+        </div>
+        <p class="macro-summary" id="macroSummary"></p>
+        <div class="macro-points" id="macroPoints"></div>
+      </div>
+
+      <!-- Detaylı Grafik Laboratuvarı + İzleme Listesi -->
+      <div class="workspace-grid">
+        <div class="workspace-main">
+          <!-- Seçili Sembol Başlık Kartı -->
+          <div class="card chart-card" id="chartSection">
+            <div class="chart-header">
+              <div class="chart-title-block">
+                <div class="title-row">
+                  <h2 id="selectedName">BIST 100</h2>
+                  <span class="sym-chip" id="selectedSymbol">XU100.IS</span>
+                  <span class="badge subtle" id="selectedSource">Yükleniyor</span>
+                  <button class="star-btn" id="toggleWatchBtn" title="İzleme listesine ekle / çıkar">☆</button>
+                </div>
+                <p class="muted small" id="selectedSubtitle">Borsa İstanbul Ana Endeks</p>
+              </div>
+              <div class="price-block">
+                <div class="price-main tabular" id="selectedPrice">—</div>
+                <div class="price-change tabular" id="selectedChange">—</div>
+                <div class="muted tiny" id="selectedPeriodChange">Dönem: —</div>
+              </div>
+            </div>
+
+            <button class="btn-secondary hidden" id="gotoBalanceBtn" style="margin-bottom:12px">Bu şirketin bilançosuna bak →</button>
+            <!-- Kısa Varlık Tanıtımı -->
+            <div class="asset-tip" id="selectedTip"></div>
+
+            <!-- Kontroller: Zaman Aralığı & Katmanlar -->
+            <div class="chart-toolbar">
+              <div class="btn-group" id="rangeButtons" role="group" aria-label="Zaman aralığı">
+                <button class="seg-btn" data-range="1mo">1A</button>
+                <button class="seg-btn active" data-range="3mo">3A</button>
+                <button class="seg-btn" data-range="6mo">6A</button>
+                <button class="seg-btn" data-range="1y">1Y</button>
+              </div>
+              <div class="overlay-toggles" id="overlayToggles">
+                <label class="chip-toggle active"><input type="checkbox" data-overlay="sma20" checked /><span>SMA 20</span></label>
+                <label class="chip-toggle active"><input type="checkbox" data-overlay="sma50" checked /><span>SMA 50</span></label>
+                <label class="chip-toggle"><input type="checkbox" data-overlay="bollinger" /><span>Bollinger</span></label>
+                <label class="chip-toggle active"><input type="checkbox" data-overlay="sr" checked /><span>Destek/Direnç</span></label>
+                <label class="chip-toggle active"><input type="checkbox" data-overlay="volume" checked /><span>Hacim</span></label>
+              </div>
+            </div>
+
+            <!-- Ana Mum Grafik Alanı -->
+            <div class="canvas-wrap main-canvas-wrap">
+              <canvas id="mainChart"></canvas>
+              <div id="chartTooltip" class="chart-tooltip hidden"></div>
+              <div id="chartLoading" class="chart-loading hidden">Grafik yükleniyor...</div>
+            </div>
+
+            <!-- Grafik Altı Mini Açıklama / Lejant -->
+            <div class="chart-legend">
+              <span class="leg"><i class="sw sw-bull"></i>Yükseliş Mumu</span>
+              <span class="leg"><i class="sw sw-bear"></i>Düşüş Mumu</span>
+              <span class="leg"><i class="sw sw-sma20"></i>SMA 20 (Kısa)</span>
+              <span class="leg"><i class="sw sw-sma50"></i>SMA 50 (Orta)</span>
+              <span class="leg"><i class="sw sw-bb"></i>Bollinger</span>
+              <span class="leg"><i class="sw sw-sup"></i>Destek</span>
+              <span class="leg"><i class="sw sw-res"></i>Direnç</span>
+              <span class="leg muted">Fareyi grafik üzerinde gezdirerek mum detaylarını inceleyin.</span>
+            </div>
+
+            <!-- Osilatör Seçici: RSI / MACD -->
+            <div class="osc-head">
+              <div class="btn-group">
+                <button class="seg-btn active" data-osc="rsi">RSI (14)</button>
+                <button class="seg-btn" data-osc="macd">MACD (12, 26, 9)</button>
+              </div>
+              <span class="osc-hint muted small" id="oscHint">70 üstü: aşırı alım • 30 altı: aşırı satım • 50: denge çizgisi</span>
+            </div>
+            <div class="canvas-wrap osc-canvas-wrap">
+              <canvas id="oscChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Adım Adım "Borsayı Nasıl Okumalı?" Yorum Paneli -->
+          <div class="card analysis-card">
+            <div class="analysis-top">
+              <div>
+                <span class="eyebrow">EĞİTİCİ TEKNİK YORUM</span>
+                <h2 id="analysisVerdict">Analiz hazırlanıyor...</h2>
+                <p class="analysis-headline" id="analysisHeadline"></p>
+              </div>
+              <div class="score-widget" id="scoreWidget">
+                <div class="score-circle">
+                  <span class="score-num tabular" id="scoreNum">—</span>
+                  <span class="score-den">/ 100</span>
+                </div>
+                <div class="score-label">Teknik Puan</div>
+              </div>
+            </div>
+
+            <!-- Hızlı Gösterge Kartları -->
+            <div class="kpi-strip" id="kpiStrip"></div>
+
+            <!-- "Neden Bu Puan Verildi?" Açılımı -->
+            <div class="factors-box">
+              <div class="factors-head">
+                <h3>Neden Bu Puan Hesaplandı? <span class="muted small">(Şeffaf Faktör Dağılımı)</span></h3>
+                <span class="muted small">Başlangıç puanı: 50</span>
+              </div>
+              <div class="factors-list" id="factorsList"></div>
+            </div>
+
+            <!-- 4 Temel Sütun -->
+            <h3 class="sub-heading">Adım Adım Grafik Okuma</h3>
+            <div class="pillars-grid" id="pillarsGrid"></div>
+
+            <!-- Mum Formasyonları -->
+            <div class="patterns-box" id="patternsBox">
+              <h3 class="sub-heading">Tespit Edilen Son Mum Formasyonları</h3>
+              <div class="patterns-grid" id="patternsGrid"></div>
+            </div>
+
+            <!-- Öğrenme İpuçları -->
+            <div class="tips-box">
+              <h3>Bu Grafikten Çıkarılacak Dersler</h3>
+              <ul id="tipsList"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sağ Yan Panel: Çalışma & İzleme Listesi + Hızlı Görev -->
+        <aside class="workspace-side">
+          <div class="card side-card">
+            <div class="side-head">
+              <h3>Çalışma &amp; İzleme Listesi</h3>
+              <span class="muted tiny">Tıkla &amp; yorumla</span>
+            </div>
+            <div class="watchlist" id="watchlist"></div>
+          </div>
+
+          <div class="card side-card quick-guide-card">
+            <h3>30 Saniyede Borsa Okuma Kontrol Listesi</h3>
+            <ol class="checklist">
+              <li><strong>Önce büyük resim:</strong> Endeks, dolar ve küresel hava nasıl?</li>
+              <li><strong>Sonra trend:</strong> Fiyat SMA20 ve SMA50'nin üstünde mi altında mı?</li>
+              <li><strong>Momentum kontrolü:</strong> RSI aşırı alımda mı, MACD yön değiştiriyor mu?</li>
+              <li><strong>Hacim onayı:</strong> Hareket yüksek hacimle mi gerçekleşti?</li>
+              <li><strong>Seviyeler:</strong> Fiyat desteğe mi dirence mi yakın?</li>
+              <li><strong>Risk disiplini:</strong> Tek bir indikatörle asla kesin karar verilmez.</li>
+            </ol>
+            <button class="btn-secondary full-width" id="gotoAcademyBtn">Borsa Okuma Rehberine Git →</button>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ============ BİLANÇO & GERÇEK KAZANÇ (fundamentals.js doldurur) ============ -->
+    <section id="tab-balance" class="tab-panel temel"></section>
+    <section id="tab-real" class="tab-panel temel"></section>
+
+    <!-- ============ MUM OKULU (candles.js doldurur) ============ -->
+    <section id="tab-candles" class="tab-panel temel"></section>
+
+    <!-- ============ SEKME 2: BORSA OKUMA REHBERİ (AKADEMİ) ============ -->
+    <section id="tab-academy" class="tab-panel">
+      <div class="section-head">
+        <div>
+          <h1>Borsa Okuma Rehberi</h1>
+          <p class="muted">Sıfırdan başlayarak grafikleri, göstergeleri ve makro ilişkileri adım adım öğrenin.</p>
+        </div>
+        <div class="progress-box">
+          <span class="small muted">İlerleme: <strong id="academyProgressText">0 / 6</strong> ders</span>
+          <div class="progress-track"><div class="progress-fill" id="academyProgressFill"></div></div>
+        </div>
+      </div>
+
+      <!-- İnteraktif Mum Anatomisi Laboratuvarı -->
+      <div class="card interactive-candle-card">
+        <div class="ic-head">
+          <div>
+            <span class="eyebrow">İNTERAKTİF DENEY</span>
+            <h2>Kendi Mumunu Oluştur ve Anlamını Gör</h2>
+            <p class="muted small">Kaydırıcıları oynatarak bir günlük fiyat hareketinin nasıl mum şekline ve piyasa psikolojisine dönüştüğünü keşfet.</p>
+          </div>
+          <div class="ic-presets">
+            <button class="seg-btn" data-preset="bull">Güçlü Boğa</button>
+            <button class="seg-btn" data-preset="hammer">Çekiç</button>
+            <button class="seg-btn" data-preset="shooting">Kayan Yıldız</button>
+            <button class="seg-btn" data-preset="doji">Doji</button>
+          </div>
+        </div>
+        <div class="ic-grid">
+          <div class="ic-canvas-wrap">
+            <canvas id="candleLabCanvas" width="320" height="240"></canvas>
+          </div>
+          <div class="ic-controls">
+            <label>Açılış (Open): <strong id="icOpenVal">100</strong><input type="range" id="icOpen" min="60" max="140" value="95" /></label>
+            <label>En Yüksek (High): <strong id="icHighVal">125</strong><input type="range" id="icHigh" min="60" max="150" value="126" /></label>
+            <label>En Düşük (Low): <strong id="icLowVal">85</strong><input type="range" id="icLow" min="50" max="140" value="88" /></label>
+            <label>Kapanış (Close): <strong id="icCloseVal">120</strong><input type="range" id="icClose" min="60" max="140" value="120" /></label>
+          </div>
+          <div class="ic-explain" id="icExplain"></div>
+        </div>
+      </div>
+
+      <!-- 6 Yapılandırılmış Ders -->
+      <div class="academy-layout">
+        <div class="lesson-nav" id="lessonNav"></div>
+        <div class="card lesson-content" id="lessonContent"></div>
+      </div>
+    </section>
+
+    <!-- ============ SEKME 3: ALIŞTIRMA & QUİZ ============ -->
+    <section id="tab-quiz" class="tab-panel">
+      <div class="section-head">
+        <div>
+          <h1>Alıştırma &amp; Borsa Okuma Testi</h1>
+          <p class="muted">Öğrendiklerini senaryolar ve mini grafik soruları ile pekiştir. Her soruda ayrıntılı açıklama alırsın.</p>
+        </div>
+        <div class="quiz-score-pill">
+          Doğru: <strong id="quizScoreText">0</strong> / <strong id="quizTotalText">0</strong>
+        </div>
+      </div>
+
+      <div class="quiz-layout">
+        <div class="card quiz-card" id="quizCard">
+          <!-- JS ile doldurulur -->
+        </div>
+        <div class="card quiz-side">
+          <h3>Güncel Veri Pratiği</h3>
+          <p class="muted small">Seçili sembolün güncel göstergelerini kullanarak kendini gerçek bir piyasa senaryosunda sına.</p>
+          <button class="btn-primary full-width" id="generateLiveQuestionBtn">Güncel Grafik Üzerinden Soru Üret</button>
+          <div id="liveQuizResult" class="live-quiz-box hidden"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SEKME 4: SÖZLÜK ============ -->
+    <section id="tab-glossary" class="tab-panel">
+      <div class="section-head">
+        <div>
+          <h1>Borsa Terimleri Sözlüğü</h1>
+          <p class="muted">Sık karşılaşılan temel, teknik, makro ve risk yönetimi kavramlarının sade Türkçe açıklamaları.</p>
+        </div>
+        <input type="text" id="glossarySearch" class="glossary-search" placeholder="Terim ara (RSI, destek, F/K...)" />
+      </div>
+      <div class="filter-bar" id="glossaryFilters"></div>
+      <div class="glossary-grid" id="glossaryGrid"></div>
+    </section>
+  </main>
+
+  <!-- Terim Bilgi Modalı -->
+  <div id="termModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-backdrop" id="modalBackdrop"></div>
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="modalTitle">Terim</h3>
+        <button class="icon-btn" id="closeModalBtn" aria-label="Kapat">✕</button>
+      </div>
+      <p class="modal-cat" id="modalCat"></p>
+      <p class="modal-body" id="modalBody"></p>
+      <div class="modal-example" id="modalExample"></div>
+    </div>
+  </div>
+
+  <!-- Alt Bilgi / Sorumluluk Uyarısı -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <p><strong>Yasal &amp; Eğitim Uyarısı:</strong> BorsaAkademi yalnızca finansal okuryazarlık ve eğitim amaçlıdır. Gösterilen fiyatlar gecikmeli veya hatalı olabilir; üretilen yorumlar kesinlikle <strong>yatırım tavsiyesi değildir</strong>.</p>
+      <span class="muted tiny">Veriler Yahoo Finance kaynaklıdır, yaklaşık saatte bir yenilenir</span>
+    </div>
+  </footer>
+
+  <script src="static-api.js"></script>
+  <script src="charts.js"></script>
+  <script src="academy.js"></script>
+  <script src="fundamentals.js"></script>
+  <script src="candles.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
